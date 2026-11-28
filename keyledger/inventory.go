@@ -29,6 +29,7 @@ type Issue struct {
 }
 
 type Policy struct {
+	ForbidEnvironment       bool
 	RequireForcedCommand    bool
 	RequireUserVerification bool
 	MinRSABits              int
@@ -165,6 +166,9 @@ func review(entries []Entry, policy Policy) []Issue {
 		}
 		if policy.RequireForcedCommand && (!hasPolicyOption(entry.Options, "command", true)) {
 			add("forced-command-required", "Require an explicit valued command clause; the empty quoted command counts. Commands are never executed or interpreted.")
+		}
+		if policy.ForbidEnvironment && (hasPolicyOption(entry.Options, "environment", true)) {
+			add("environment-forbidden", "Flag environment assignments on a key, independent of sshd PermitUserEnvironment. Retain every assignment in evidence.")
 		}
 		restricted := false
 		singletons := map[string]bool{}

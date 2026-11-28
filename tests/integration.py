@@ -125,6 +125,18 @@ with TemporaryDirectory() as directory:
     assert not diff(policy_bad,policy_bad,'--require-forced-command','--fail-on-warning',code=1)['changed']
     assert not diff(policy_good,policy_good,'--require-forced-command','--fail-on-warning')['changed']
 
+
+    policy_base=(root/'examples/algorithms.keys').read_text().splitlines()[0]
+    policy_bad=folder/'policy-1-bad.keys';policy_bad.write_text('environment="A=x" '+policy_base+'\n')
+    policy_good=folder/'policy-1-good.keys';policy_good.write_text(''+policy_base+'\n')
+    assert inspect(policy_bad)['issues']==[]
+    report=inspect(policy_bad,'--forbid-environment')
+    assert any(issue['code']=='environment-forbidden' for issue in report['issues'])
+    inspect(policy_bad,'--forbid-environment','--fail-on-warning',code=1)
+    assert inspect(policy_good,'--forbid-environment','--fail-on-warning')['issues']==[]
+    assert not diff(policy_bad,policy_bad,'--forbid-environment','--fail-on-warning',code=1)['changed']
+    assert not diff(policy_good,policy_good,'--forbid-environment','--fail-on-warning')['changed']
+
     malformed = folder / "malformed.keys"
     for value in ("ssh-ed25519 !", "ssh-dss AAAA", "# nul\0", "\ufeff# bom", "#" * 8193, 'command="unterminated'):
         malformed.write_text(value, encoding="utf-8")

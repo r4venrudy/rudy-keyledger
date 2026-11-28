@@ -43,3 +43,41 @@ func TestPolicyRequireForcedCommand(t *testing.T) {
 		}
 	}
 }
+
+func TestPolicyForbidEnvironment(t *testing.T) {
+	key := "ssh-ed25519 " + ed(7) + " fixture"
+	for _, test := range []struct {
+		prefix   string
+		warnings int
+	}{
+		{"environment=\"A=x\" ", 1},
+		{"ENVIRONMENT=\"A=x\",environment=\"B=y\" ", 1},
+		{"", 0},
+		{"restrict ", 0},
+		{"command=\"environment\" ", 0},
+	} {
+		input := test.prefix + key
+		result, err := Read(strings.NewReader(input), Policy{ForbidEnvironment: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := 0
+		for _, issue := range result.Issues {
+			if issue.Code == "environment-forbidden" {
+				found++
+				if issue.Line != 1 || issue.Fingerprint != result.Entries[0].Fingerprint {
+					t.Fatal(issue)
+				}
+			}
+		}
+		if found != test.warnings {
+			t.Fatal(test.prefix, result.Issues)
+		}
+		if Compare(load(t, input), result).Changed {
+			t.Fatal("policy altered authorization identity")
+		}
+		if result.Entries[0].Comment != "fixture" {
+			t.Fatal("lost comment evidence")
+		}
+	}
+}

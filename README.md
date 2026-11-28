@@ -67,6 +67,7 @@ All of these gates default to false. They preserve complete option evidence and 
 | CLI option | Library field | Check |
 | --- | --- | --- |
 | `--require-forced-command` | `Policy.RequireForcedCommand` | Require an explicit valued command clause; the empty quoted command counts. Commands are never executed or interpreted. |
+| `--forbid-environment` | `Policy.ForbidEnvironment` | Flag environment assignments on a key, independent of sshd PermitUserEnvironment. Retain every assignment in evidence. |
 
 Option names are matched after existing case normalization. Repeated clauses remain in the record; a policy emits at most one of its own warnings per record. Existing syntax and repeated-option warnings may appear alongside policy warnings. See [OpenSSH authorized_keys options](https://github.com/openssh/openssh-portable/blob/master/sshd.8).
 
