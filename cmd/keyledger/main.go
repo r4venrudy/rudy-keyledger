@@ -11,7 +11,7 @@ import (
 	"github.com/r4venrudy/rudy-keyledger/keyledger"
 )
 
-const version = "0.2.0-preview"
+const version = "0.3.0-preview"
 
 func main() { os.Exit(run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr)) }
 
@@ -25,7 +25,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if len(args) == 0 || args[0] == "--help" || args[0] == "help" {
-		_, err := fmt.Fprintln(stdout, "KeyLedger — offline SSH access inventory and drift checks\n\nkeyledger inspect --input authorized_keys [--format json] [--fail-on-warning]\nkeyledger diff --before old_keys --after new_keys [--format json]\n\nPolicy: --min-rsa-bits 2048 --require-restrict --forbid-ca --require-user-verification --require-forced-command --forbid-environment --forbid-forwarding-overrides --forbid-touch-bypass\nUse - as one input path for stdin. Exit 0: clear; 1: drift/policy gate; 2: invalid input.")
+		_, err := fmt.Fprintln(stdout, "KeyLedger — offline SSH access inventory and drift checks\n\nkeyledger inspect --input authorized_keys [--format json] [--fail-on-warning]\nkeyledger diff --before old_keys --after new_keys [--format json]\n\nPolicy: --min-rsa-bits 2048 --require-restrict --forbid-ca --require-user-verification --require-forced-command --forbid-environment --forbid-forwarding-overrides --forbid-touch-bypass --require-from\nUse - as one input path for stdin. Exit 0: clear; 1: drift/policy gate; 2: invalid input.")
 		if err != nil {
 			return fail(err)
 		}
@@ -43,6 +43,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	forbidEnvironment := flags.Bool("forbid-environment", false, "Flag environment assignments on a key, independent of sshd PermitUserEnvironment. Retain every assignment in evidence.")
 	forbidOverrides := flags.Bool("forbid-forwarding-overrides", false, "Flag bare agent-forwarding, port-forwarding or X11-forwarding clauses, including when a later restrict would override them. This is a clause policy, not an effective-permission evaluator.")
 	forbidTouch := flags.Bool("forbid-touch-bypass", false, "Flag the bare no-touch-required clause on any record, including certificate-authority records. This checks the requested clause, not the state of a hardware token.")
+	requireFrom := flags.Bool("require-from", false, "Require an explicit valued from clause. Empty and wildcard patterns count as present; patterns and effective source restrictions remain for sshd to evaluate.")
 	restrict := flags.Bool("require-restrict", false, "require explicit restrict flag")
 	verification := flags.Bool("require-user-verification", false, "require explicit verify-required on security-key records")
 	forbidCA := flags.Bool("forbid-ca", false, "warn on cert-authority records")
@@ -69,7 +70,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	if *minimum < 1024 || *minimum > 16384 {
 		return fail(errors.New("min-rsa-bits must be between 1024 and 16384"))
 	}
-	policy := keyledger.Policy{MinRSABits: *minimum, RequireRestrict: *restrict, ForbidCA: *forbidCA, RequireUserVerification: *verification, RequireForcedCommand: *forcedCommand, ForbidEnvironment: *forbidEnvironment, ForbidForwardingOverrides: *forbidOverrides, ForbidTouchBypass: *forbidTouch}
+	policy := keyledger.Policy{MinRSABits: *minimum, RequireRestrict: *restrict, ForbidCA: *forbidCA, RequireUserVerification: *verification, RequireForcedCommand: *forcedCommand, ForbidEnvironment: *forbidEnvironment, ForbidForwardingOverrides: *forbidOverrides, ForbidTouchBypass: *forbidTouch, RequireFromClause: *requireFrom}
 	read := func(path string) (keyledger.Inventory, error) {
 		if path == "" {
 			return keyledger.Inventory{}, errors.New("an explicit input path is required")

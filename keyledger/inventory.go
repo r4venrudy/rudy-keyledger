@@ -29,6 +29,7 @@ type Issue struct {
 }
 
 type Policy struct {
+	RequireFromClause         bool
 	ForbidTouchBypass         bool
 	ForbidForwardingOverrides bool
 	ForbidEnvironment         bool
@@ -177,6 +178,9 @@ func review(entries []Entry, policy Policy) []Issue {
 		}
 		if policy.ForbidTouchBypass && (hasPolicyOption(entry.Options, "no-touch-required", false)) {
 			add("touch-bypass-forbidden", "Flag the bare no-touch-required clause on any record, including certificate-authority records. This checks the requested clause, not the state of a hardware token.")
+		}
+		if policy.RequireFromClause && (!hasPolicyOption(entry.Options, "from", true)) {
+			add("from-clause-required", "Require an explicit valued from clause. Empty and wildcard patterns count as present; patterns and effective source restrictions remain for sshd to evaluate.")
 		}
 		restricted := false
 		singletons := map[string]bool{}

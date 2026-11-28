@@ -8,7 +8,7 @@
 
 A key can keep the same fingerprint while losing its forced command or forwarding restrictions. KeyLedger compares the key **and every ordered option set**, retaining duplicate records. It reports the before/after lines so an operator can review precisely what changed.
 
-**v0.2.0-preview · Go · MIT · Standard library only**
+**v0.3.0-preview · Go · MIT · Standard library only**
 
 ## Capabilities
 
@@ -23,7 +23,7 @@ A key can keep the same fingerprint while losing its forced command or forwardin
 
 ## Quick start
 
-Download the archive for your platform from the [preview release](https://github.com/r4venrudy/rudy-keyledger/releases/tag/v0.2.0-preview). Compare its SHA-256 with `SHA256SUMS.txt`, extract it, then run `bin/keyledger` (`bin/keyledger.exe` on Windows). The archive includes these examples.
+Download the archive for your platform from the [preview release](https://github.com/r4venrudy/rudy-keyledger/releases/tag/v0.3.0-preview). Compare its SHA-256 with `SHA256SUMS.txt`, extract it, then run `bin/keyledger` (`bin/keyledger.exe` on Windows). The archive includes these examples.
 
 ```sh
 bin/keyledger inspect --input examples/before.keys --format json
@@ -70,6 +70,7 @@ All of these gates default to false. They preserve complete option evidence and 
 | `--forbid-environment` | `Policy.ForbidEnvironment` | Flag environment assignments on a key, independent of sshd PermitUserEnvironment. Retain every assignment in evidence. |
 | `--forbid-forwarding-overrides` | `Policy.ForbidForwardingOverrides` | Flag bare agent-forwarding, port-forwarding or X11-forwarding clauses, including when a later restrict would override them. This is a clause policy, not an effective-permission evaluator. |
 | `--forbid-touch-bypass` | `Policy.ForbidTouchBypass` | Flag the bare no-touch-required clause on any record, including certificate-authority records. This checks the requested clause, not the state of a hardware token. |
+| `--require-from` | `Policy.RequireFromClause` | Require an explicit valued from clause. Empty and wildcard patterns count as present; patterns and effective source restrictions remain for sshd to evaluate. |
 
 Option names are matched after existing case normalization. Repeated clauses remain in the record; a policy emits at most one of its own warnings per record. Existing syntax and repeated-option warnings may appear alongside policy warnings. See [OpenSSH authorized_keys options](https://github.com/openssh/openssh-portable/blob/master/sshd.8).
 

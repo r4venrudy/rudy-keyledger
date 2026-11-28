@@ -26,7 +26,7 @@ def inspect(path, *flags, code=0, data=None):
 def diff(before, after, *flags, code=0, data=None):
     return json.loads(run("diff", "--before", before, "--after", after, "--format", "json", *flags, code=code, data=data))
 
-assert run("--version").strip() == "keyledger 0.2.0-preview"
+assert run("--version").strip() == "keyledger 0.3.0-preview"
 assert "SSH" in run("--help")
 before, after = root / "examples/before.keys", root / "examples/after.keys"
 base = inspect(before, "--require-restrict", "--fail-on-warning")
@@ -160,6 +160,18 @@ with TemporaryDirectory() as directory:
     assert inspect(policy_good,'--forbid-touch-bypass','--fail-on-warning')['issues']==[]
     assert not diff(policy_bad,policy_bad,'--forbid-touch-bypass','--fail-on-warning',code=1)['changed']
     assert not diff(policy_good,policy_good,'--forbid-touch-bypass','--fail-on-warning')['changed']
+
+
+    policy_base=(root/'examples/algorithms.keys').read_text().splitlines()[0]
+    policy_bad=folder/'policy-4-bad.keys';policy_bad.write_text(''+policy_base+'\n')
+    policy_good=folder/'policy-4-good.keys';policy_good.write_text('from="" '+policy_base+'\n')
+    assert inspect(policy_bad)['issues']==[]
+    report=inspect(policy_bad,'--require-from')
+    assert any(issue['code']=='from-clause-required' for issue in report['issues'])
+    inspect(policy_bad,'--require-from','--fail-on-warning',code=1)
+    assert inspect(policy_good,'--require-from','--fail-on-warning')['issues']==[]
+    assert not diff(policy_bad,policy_bad,'--require-from','--fail-on-warning',code=1)['changed']
+    assert not diff(policy_good,policy_good,'--require-from','--fail-on-warning')['changed']
 
     malformed = folder / "malformed.keys"
     for value in ("ssh-ed25519 !", "ssh-dss AAAA", "# nul\0", "\ufeff# bom", "#" * 8193, 'command="unterminated'):
