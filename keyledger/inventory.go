@@ -29,6 +29,7 @@ type Issue struct {
 }
 
 type Policy struct {
+	RequireForcedCommand    bool
 	RequireUserVerification bool
 	MinRSABits              int
 	RequireRestrict         bool
@@ -162,6 +163,9 @@ func review(entries []Entry, policy Policy) []Issue {
 				add("sk-verification-required", "policy requires an explicit verify-required flag on security keys")
 			}
 		}
+		if policy.RequireForcedCommand && (!hasPolicyOption(entry.Options, "command", true)) {
+			add("forced-command-required", "Require an explicit valued command clause; the empty quoted command counts. Commands are never executed or interpreted.")
+		}
 		restricted := false
 		singletons := map[string]bool{}
 		environmentSeen := map[string]bool{}
@@ -213,4 +217,14 @@ func environmentName(value string) (string, bool) {
 		}
 	}
 	return name, true
+}
+
+// Policy gates inspect explicit option clauses without evaluating sshd state.
+func hasPolicyOption(options []Option, name string, valued bool) bool {
+	for _, option := range options {
+		if option.Name == name && (option.Value != nil) == valued {
+			return true
+		}
+	}
+	return false
 }

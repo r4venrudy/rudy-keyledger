@@ -60,6 +60,16 @@ Environment assignment warnings require a nonempty ASCII letter/digit/underscore
 
 Policy warnings cover malformed environment assignments, RSA below the selected size (2048 bits by default), duplicate key records, unknown option names, unexpected bare/value forms, repeated `command`/`from`/`principals` clauses, and the optional `restrict`/CA policies. `--require-restrict` requires an explicit flag; it does not infer equivalent configurations.
 
+## Additional policy gates
+
+All of these gates default to false. They preserve complete option evidence and emit warnings; `--fail-on-warning` gates the prospective file in inspect/diff. They inspect explicit clauses and do not calculate effective SSH permissions or evaluate commands, patterns, sshd configuration or certificate constraints.
+
+| CLI option | Library field | Check |
+| --- | --- | --- |
+| `--require-forced-command` | `Policy.RequireForcedCommand` | Require an explicit valued command clause; the empty quoted command counts. Commands are never executed or interpreted. |
+
+Option names are matched after existing case normalization. Repeated clauses remain in the record; a policy emits at most one of its own warnings per record. Existing syntax and repeated-option warnings may appear alongside policy warnings. See [OpenSSH authorized_keys options](https://github.com/openssh/openssh-portable/blob/master/sshd.8).
+
 ## Build and test
 
 Use Go **1.27.3** for the pinned build. Python 3.13 is used only for integration tests and archive assembly. The core and CLI have no third-party dependencies.
