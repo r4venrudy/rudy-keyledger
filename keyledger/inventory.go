@@ -29,12 +29,13 @@ type Issue struct {
 }
 
 type Policy struct {
-	ForbidEnvironment       bool
-	RequireForcedCommand    bool
-	RequireUserVerification bool
-	MinRSABits              int
-	RequireRestrict         bool
-	ForbidCA                bool
+	ForbidForwardingOverrides bool
+	ForbidEnvironment         bool
+	RequireForcedCommand      bool
+	RequireUserVerification   bool
+	MinRSABits                int
+	RequireRestrict           bool
+	ForbidCA                  bool
 }
 
 type Inventory struct {
@@ -169,6 +170,9 @@ func review(entries []Entry, policy Policy) []Issue {
 		}
 		if policy.ForbidEnvironment && (hasPolicyOption(entry.Options, "environment", true)) {
 			add("environment-forbidden", "Flag environment assignments on a key, independent of sshd PermitUserEnvironment. Retain every assignment in evidence.")
+		}
+		if policy.ForbidForwardingOverrides && (hasPolicyOption(entry.Options, "agent-forwarding", false) || hasPolicyOption(entry.Options, "port-forwarding", false) || hasPolicyOption(entry.Options, "x11-forwarding", false)) {
+			add("forwarding-override-forbidden", "Flag bare agent-forwarding, port-forwarding or X11-forwarding clauses, including when a later restrict would override them. This is a clause policy, not an effective-permission evaluator.")
 		}
 		restricted := false
 		singletons := map[string]bool{}

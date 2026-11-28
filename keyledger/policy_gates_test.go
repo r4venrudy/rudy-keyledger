@@ -81,3 +81,44 @@ func TestPolicyForbidEnvironment(t *testing.T) {
 		}
 	}
 }
+
+func TestPolicyForbidForwardingOverrides(t *testing.T) {
+	key := "ssh-ed25519 " + ed(7) + " fixture"
+	for _, test := range []struct {
+		prefix   string
+		warnings int
+	}{
+		{"agent-forwarding ", 1},
+		{"port-forwarding ", 1},
+		{"X11-forwarding ", 1},
+		{"restrict,port-forwarding ", 1},
+		{"port-forwarding,restrict ", 1},
+		{"", 0},
+		{"restrict ", 0},
+		{"no-agent-forwarding,no-port-forwarding,no-X11-forwarding ", 0},
+	} {
+		input := test.prefix + key
+		result, err := Read(strings.NewReader(input), Policy{ForbidForwardingOverrides: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := 0
+		for _, issue := range result.Issues {
+			if issue.Code == "forwarding-override-forbidden" {
+				found++
+				if issue.Line != 1 || issue.Fingerprint != result.Entries[0].Fingerprint {
+					t.Fatal(issue)
+				}
+			}
+		}
+		if found != test.warnings {
+			t.Fatal(test.prefix, result.Issues)
+		}
+		if Compare(load(t, input), result).Changed {
+			t.Fatal("policy altered authorization identity")
+		}
+		if result.Entries[0].Comment != "fixture" {
+			t.Fatal("lost comment evidence")
+		}
+	}
+}

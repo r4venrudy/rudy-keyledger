@@ -68,6 +68,7 @@ All of these gates default to false. They preserve complete option evidence and 
 | --- | --- | --- |
 | `--require-forced-command` | `Policy.RequireForcedCommand` | Require an explicit valued command clause; the empty quoted command counts. Commands are never executed or interpreted. |
 | `--forbid-environment` | `Policy.ForbidEnvironment` | Flag environment assignments on a key, independent of sshd PermitUserEnvironment. Retain every assignment in evidence. |
+| `--forbid-forwarding-overrides` | `Policy.ForbidForwardingOverrides` | Flag bare agent-forwarding, port-forwarding or X11-forwarding clauses, including when a later restrict would override them. This is a clause policy, not an effective-permission evaluator. |
 
 Option names are matched after existing case normalization. Repeated clauses remain in the record; a policy emits at most one of its own warnings per record. Existing syntax and repeated-option warnings may appear alongside policy warnings. See [OpenSSH authorized_keys options](https://github.com/openssh/openssh-portable/blob/master/sshd.8).
 
