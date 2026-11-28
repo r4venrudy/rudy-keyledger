@@ -29,6 +29,7 @@ type Issue struct {
 }
 
 type Policy struct {
+	ForbidTouchBypass         bool
 	ForbidForwardingOverrides bool
 	ForbidEnvironment         bool
 	RequireForcedCommand      bool
@@ -173,6 +174,9 @@ func review(entries []Entry, policy Policy) []Issue {
 		}
 		if policy.ForbidForwardingOverrides && (hasPolicyOption(entry.Options, "agent-forwarding", false) || hasPolicyOption(entry.Options, "port-forwarding", false) || hasPolicyOption(entry.Options, "x11-forwarding", false)) {
 			add("forwarding-override-forbidden", "Flag bare agent-forwarding, port-forwarding or X11-forwarding clauses, including when a later restrict would override them. This is a clause policy, not an effective-permission evaluator.")
+		}
+		if policy.ForbidTouchBypass && (hasPolicyOption(entry.Options, "no-touch-required", false)) {
+			add("touch-bypass-forbidden", "Flag the bare no-touch-required clause on any record, including certificate-authority records. This checks the requested clause, not the state of a hardware token.")
 		}
 		restricted := false
 		singletons := map[string]bool{}
